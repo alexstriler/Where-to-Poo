@@ -6,8 +6,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DEFAULT_CENTER } from "@/lib/geo";
 import { addRestroom } from "@/lib/queries";
+import { DesktopNotice } from "./desktop-notice";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useGeolocation } from "@/lib/use-geolocation";
+import { useIsPhone } from "@/lib/use-is-phone";
 import { KIND_LABELS, RESTROOM_KINDS, type Coords, type RestroomKind } from "@/lib/types";
 
 const RestroomMap = dynamic(() => import("./restroom-map"), {
@@ -22,6 +24,7 @@ const triToBool = (value: Tri): boolean | null =>
 
 export function AddRestroomForm() {
   const router = useRouter();
+  const isPhone = useIsPhone();
   const geo = useGeolocation();
 
   const [position, setPosition] = useState<Coords>(DEFAULT_CENTER);
@@ -44,10 +47,11 @@ export function AddRestroomForm() {
   const [checkingAuth, setCheckingAuth] = useState(isSupabaseConfigured);
 
   useEffect(() => {
+    if (isPhone !== true) return;
     geo.locate();
-    // Intentionally once on mount.
+    // Runs once, when we learn we're on a phone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isPhone]);
 
   // Send anyone who isn't signed in to the login screen, and bring them back.
   useEffect(() => {
@@ -100,6 +104,16 @@ export function AddRestroomForm() {
     }
   }
 
+  // Matches the server-rendered markup until the viewport is known.
+  if (isPhone === null) {
+    return <div className="min-h-[100dvh] bg-mist" />;
+  }
+
+  // Same reason as the map screen: never mount Leaflet on desktop.
+  if (!isPhone) {
+    return <DesktopNotice />;
+  }
+
   if (checkingAuth) {
     return (
       <main className="grid min-h-[100dvh] place-items-center bg-mist text-sm text-muted">
@@ -109,7 +123,7 @@ export function AddRestroomForm() {
   }
 
   return (
-    <main className="min-h-[100dvh] bg-mist md:hidden">
+    <main className="min-h-[100dvh] bg-mist">
       {/* Map picker */}
       <div className="relative h-[38dvh] w-full">
         <RestroomMap

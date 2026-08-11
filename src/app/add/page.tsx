@@ -1,11 +1,6 @@
 import { AddRestroomForm } from "@/components/add-restroom-form";
-import { DesktopNotice } from "@/components/desktop-notice";
 
 export default function AddPage() {
-  return (
-    <>
-      <AddRestroomForm />
-      <DesktopNotice />
-    </>
-  );
+  // The form renders the desktop notice itself when the screen is too wide.
+  return <AddRestroomForm />;
 }

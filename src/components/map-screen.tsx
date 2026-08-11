@@ -10,6 +10,7 @@ import { DEFAULT_CENTER, radiusForBounds } from "@/lib/geo";
 import { castVote, fetchNearby } from "@/lib/queries";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useGeolocation } from "@/lib/use-geolocation";
+import { useIsPhone } from "@/lib/use-is-phone";
 import type { Coords, Restroom, VoteValue } from "@/lib/types";
 
 /**
@@ -25,6 +26,7 @@ const RestroomMap = dynamic(() => import("./restroom-map"), {
 type View = "map" | "list";
 
 export function MapScreen() {
+  const isPhone = useIsPhone();
   const geo = useGeolocation();
 
   const [restrooms, setRestrooms] = useState<Restroom[]>([]);
@@ -80,13 +82,15 @@ export function MapScreen() {
   }, []);
 
   // Ask for location immediately and seed the list from the default centre, so
-  // the screen is never empty while the permission prompt is up.
+  // the screen is never empty while the permission prompt is up. Waits for the
+  // phone check so a desktop visitor is never prompted for their location.
   useEffect(() => {
+    if (isPhone !== true) return;
     geo.locate();
     void load(DEFAULT_CENTER, 2500);
-    // Intentionally once on mount.
+    // Runs once, when we learn we're on a phone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isPhone]);
 
   // Fly to the user once we get a fix.
   useEffect(() => {
@@ -164,9 +168,21 @@ export function MapScreen() {
     geo.status === "insecure" ||
     geo.status === "unavailable";
 
+  // Before the viewport is known, paint the background only — this markup has to
+  // match what the server rendered.
+  if (isPhone === null) {
+    return <div className="min-h-[100dvh] bg-mist" />;
+  }
+
+  // Desktop gets the notice *instead of* the app. Rendering both and hiding one
+  // with CSS is what crashed the page: a hidden map is still a live map.
+  if (!isPhone) {
+    return <DesktopNotice />;
+  }
+
   return (
     <>
-      <main className="relative h-[100dvh] w-full overflow-hidden bg-mist md:hidden">
+      <main className="relative h-[100dvh] w-full overflow-hidden bg-mist">
         {/* Map layer — kept mounted under the list so Leaflet never re-initialises. */}
         <div className={`absolute inset-0 ${view === "map" ? "" : "invisible"}`}>
           <RestroomMap
@@ -289,8 +305,6 @@ export function MapScreen() {
           />
         )}
       </main>
-
-      <DesktopNotice />
     </>
   );
 }
