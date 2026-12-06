@@ -245,6 +245,14 @@ $$;
 -- project and a locked-down one behave the same)
 -- ---------------------------------------------------------------------------
 
+-- Table-level privileges. Newer Supabase projects no longer grant these by
+-- default, and without them every request fails with "permission denied"
+-- before Row Level Security is even consulted. RLS above still decides which
+-- rows each person may touch; these only let the request reach it.
+grant usage on schema public to anon, authenticated;
+grant select on public.restrooms, public.restroom_votes to anon, authenticated;
+grant insert, update, delete on public.restrooms, public.restroom_votes to authenticated;
+
 grant select on public.restroom_scores       to anon, authenticated;
 grant select on public.restrooms_with_scores to anon, authenticated;
 grant execute on function public.nearby_restrooms(

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./config";
 
 /**
  * Server-side client bound to the request's cookies, so Server Components and
@@ -8,8 +9,8 @@ import { cookies } from "next/headers";
  * configured, which callers treat as "signed out".
  */
 export async function getSupabaseServerClient(): Promise<SupabaseClient | null> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = SUPABASE_URL;
+  const anonKey = SUPABASE_PUBLISHABLE_KEY;
   if (!url || !anonKey) return null;
 
   const cookieStore = await cookies();

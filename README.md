@@ -63,20 +63,18 @@ search function.
 
 ### 4. Point the app at it
 
-1. **Project Settings → API**. Copy the **Project URL** and the **anon public**
-   key.
-2. In this folder:
+The production project's URL and **publishable** key are already set in
+`src/lib/supabase/config.ts`, so the live app needs no hosting configuration.
+To use a different project (for example a separate test database), copy
+`.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY`; they override the defaults.
 
-   ```bash
-   cp .env.example .env.local
-   ```
+The publishable key is meant to be public — Row Level Security is what protects
+the data. The **secret** (service role) key is the private one; it only belongs
+in `.env.local`, only for the seed script below, and never in `src/`.
 
-3. Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-4. Restart `yarn dev`. The "Demo data" banner disappears.
-
-The anon key is meant to be public — Row Level Security is what protects the
-data. The **service role** key is the secret one; it only belongs in
-`.env.local`, only for the seed script below.
+Free Supabase projects pause after a week without activity. `vercel.json`
+schedules a daily request to `/api/keep-alive` so the database stays awake.
 
 ### 5. (Optional) Fill the map with real data
 
@@ -99,8 +97,7 @@ duplicating. OpenStreetMap data is ODbL-licensed — see the note at the top of
 npx vercel
 ```
 
-Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the Vercel
-project's environment variables, then redeploy. Two things to do afterwards:
+No environment variables are required — see step 4. Two things to do afterwards:
 
 - Add `https://your-app.vercel.app/auth/callback` to the Google OAuth redirect
   URIs, and set the **Site URL** in Supabase → Authentication → URL Configuration.
