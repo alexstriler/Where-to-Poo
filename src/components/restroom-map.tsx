@@ -7,6 +7,9 @@ import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from "r
 import { DEFAULT_CENTER, DEFAULT_ZOOM } from "@/lib/geo";
 import type { Confidence, Coords, Restroom } from "@/lib/types";
 
+/** South-west and north-east corners, as Leaflet expects. */
+export type FlyBounds = [[number, number], [number, number]];
+
 /** Matches the confidence tokens in globals.css so pins and chips agree. */
 const PIN_COLORS: Record<Confidence, string> = {
   confirmed: "#16a34a",
@@ -92,17 +95,36 @@ function ViewportReporter({
  * Flies the map when `token` changes. A counter rather than the coordinates
  * themselves, so "locate me" still recentres when you haven't moved.
  */
-function FlyTo({ target, token }: { target: Coords | null; token: number }) {
+function FlyTo({
+  target,
+  bounds,
+  token,
+}: {
+  target: Coords | null;
+  bounds: FlyBounds | null;
+  token: number;
+}) {
   const map = useMap();
   const lastToken = useRef(-1);
 
   useEffect(() => {
-    if (!target || token === lastToken.current) return;
+    if (token === lastToken.current) return;
+    if (bounds) {
+      // A searched place: zoom out far enough to show the whole city, but
+      // centre on the place itself (downtown), not the middle of its boundary
+      // box, which can be miles off and would skew every distance shown.
+      lastToken.current = token;
+      const zoom = Math.min(16, map.getBoundsZoom(bounds));
+      const center = target ?? map.getCenter();
+      map.flyTo([center.lat, center.lng], zoom, { duration: 0.8 });
+      return;
+    }
+    if (!target) return;
     lastToken.current = token;
     map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 16), {
       duration: 0.8,
     });
-  }, [target, token, map]);
+  }, [target, bounds, token, map]);
 
   return null;
 }
@@ -129,6 +151,8 @@ export interface RestroomMapProps {
   me: Coords | null;
   accuracyM: number | null;
   flyTarget: Coords | null;
+  /** When set, fit these bounds instead of flying to `flyTarget`. */
+  flyBounds?: FlyBounds | null;
   flyToken: number;
   onViewportChange: (center: Coords, northEast: Coords) => void;
   initialCenter?: Coords;
@@ -145,6 +169,7 @@ export default function RestroomMap({
   me,
   accuracyM,
   flyTarget,
+  flyBounds = null,
   flyToken,
   onViewportChange,
   initialCenter,
@@ -183,7 +208,7 @@ export default function RestroomMap({
       />
 
       <ViewportReporter onMoved={onViewportChange} />
-      <FlyTo target={flyTarget} token={flyToken} />
+      <FlyTo target={flyTarget} bounds={flyBounds} token={flyToken} />
       <InvalidateOnResize />
 
       {me && (

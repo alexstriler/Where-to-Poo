@@ -4,9 +4,12 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DesktopNotice } from "./desktop-notice";
+import { PlaceSearch } from "./place-search";
+import type { FlyBounds } from "./restroom-map";
 import { RestroomList } from "./restroom-list";
 import { RestroomSheet } from "./restroom-sheet";
 import { DEFAULT_CENTER, radiusForBounds } from "@/lib/geo";
+import type { PlaceResult } from "@/lib/geocode";
 import { castVote, fetchNearby } from "@/lib/queries";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useGeolocation } from "@/lib/use-geolocation";
@@ -37,6 +40,7 @@ export function MapScreen() {
   const [signedIn, setSignedIn] = useState(false);
 
   const [flyTarget, setFlyTarget] = useState<Coords | null>(null);
+  const [flyBounds, setFlyBounds] = useState<FlyBounds | null>(null);
   const [flyToken, setFlyToken] = useState(0);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -95,6 +99,7 @@ export function MapScreen() {
   // Fly to the user once we get a fix.
   useEffect(() => {
     if (geo.status === "ready" && geo.coords) {
+      setFlyBounds(null);
       setFlyTarget(geo.coords);
       setFlyToken((n) => n + 1);
     }
@@ -130,12 +135,22 @@ export function MapScreen() {
 
   const handleLocate = useCallback(() => {
     if (geo.coords) {
+      setFlyBounds(null);
       setFlyTarget(geo.coords);
       setFlyToken((n) => n + 1);
     } else {
       geo.locate();
     }
   }, [geo]);
+
+  /** Jump to a searched place; the viewport change then loads its restrooms. */
+  const handlePlacePick = useCallback((place: PlaceResult) => {
+    setSelected(null);
+    setView("map");
+    setFlyTarget(place.center);
+    setFlyBounds(place.bounds);
+    setFlyToken((n) => n + 1);
+  }, []);
 
   const handleSelect = useCallback((restroom: Restroom) => {
     setSelected(restroom);
@@ -192,6 +207,7 @@ export function MapScreen() {
             me={geo.coords}
             accuracyM={geo.accuracyM}
             flyTarget={flyTarget}
+            flyBounds={flyBounds}
             flyToken={flyToken}
             onViewportChange={handleViewportChange}
           />
@@ -216,13 +232,7 @@ export function MapScreen() {
           className="pad-safe-top pointer-events-none absolute inset-x-0 top-0 z-1000 px-3"
         >
           <div className="pointer-events-auto flex items-center gap-2">
-            <div className="flex flex-1 items-center gap-2 rounded-full bg-paper px-4 py-2.5 shadow-md">
-              <span aria-hidden="true">🚻</span>
-              <span className="text-sm font-semibold">Where To Poo</span>
-              {loading && (
-                <span className="ml-auto text-xs text-muted">Updating…</span>
-              )}
-            </div>
+            <PlaceSearch onPick={handlePlacePick} busy={loading} />
             <button
               type="button"
               onClick={() => setView(view === "map" ? "list" : "map")}
