@@ -252,6 +252,9 @@ $$;
 grant usage on schema public to anon, authenticated;
 grant select on public.restrooms, public.restroom_votes to anon, authenticated;
 grant insert, update, delete on public.restrooms, public.restroom_votes to authenticated;
+-- The admin role used by the OpenStreetMap import needs explicit grants too.
+grant all on public.restrooms, public.restroom_votes to service_role;
+grant select on public.restroom_scores, public.restrooms_with_scores to service_role;
 
 grant select on public.restroom_scores       to anon, authenticated;
 grant select on public.restrooms_with_scores to anon, authenticated;
