@@ -11,7 +11,7 @@ import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/c
  */
 export function LoginForm() {
   const params = useSearchParams();
-  const next = params.get("next") ?? "/";
+  const next = params.get("next") ?? "/map";
   const callbackError = params.get("error");
 
   const [busy, setBusy] = useState(false);
@@ -81,7 +81,7 @@ export function LoginForm() {
         </div>
 
         <Link
-          href="/"
+          href="/map"
           className="mt-5 block text-center text-sm font-medium text-muted underline underline-offset-4"
         >
           Back to the map

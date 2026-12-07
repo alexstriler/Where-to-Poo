@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
 
   // Only allow same-site redirects — an open redirect here would be a real bug.
-  const requested = searchParams.get("next") ?? "/";
+  const requested = searchParams.get("next") ?? "/map";
   const next = requested.startsWith("/") && !requested.startsWith("//") ? requested : "/";
 
   if (code) {

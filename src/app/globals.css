@@ -17,6 +17,9 @@
   --color-brand-dark: #0f766e;
   --color-brand-soft: #ccfbf1;
 
+  /* The homepage graphic's background, so the image blends into the page. */
+  --color-mint: #d0f6e7;
+
   /* Confidence states — these exact colours are reused for map pins. */
   --color-confirmed: #16a34a;
   --color-unverified: #f59e0b;

@@ -96,7 +96,7 @@ export function AddRestroomForm() {
         address: address.trim() || null,
         notes: notes.trim() || null,
       });
-      router.push("/");
+      router.push("/map");
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Couldn't save that.");
@@ -147,7 +147,7 @@ export function AddRestroomForm() {
         {/* z-1000 clears Leaflet's own panes, which sit at z-index 400-700. */}
         <div className="pad-safe-top pointer-events-none absolute inset-x-0 top-0 z-1000 px-3">
           <Link
-            href="/"
+            href="/map"
             className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-paper px-4 py-2.5 text-sm font-semibold shadow-md"
           >
             ‹ Cancel

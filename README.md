@@ -109,7 +109,7 @@ No environment variables are required — see step 4. Two things to do afterward
 
 ```
 src/
-  app/            routes: / (map), /add, /login, /me, /auth/callback
+  app/            routes: / (homepage), /map, /add, /login, /me, /auth/callback
   components/     the screens; restroom-map.tsx is the only Leaflet code
   lib/            queries.ts is the entire data layer (5 functions)
 supabase/

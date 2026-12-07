@@ -2,7 +2,7 @@
   "name": "Where To Poo",
   "short_name": "Where To Poo",
   "description": "Find free public restrooms near you, anywhere you travel.",
-  "start_url": "/",
+  "start_url": "/map",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",

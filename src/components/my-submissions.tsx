@@ -28,7 +28,7 @@ export function MySubmissions() {
     <main className="pad-safe-top pad-safe-bottom min-h-[100dvh] bg-mist md:hidden">
       <div className="px-5 pb-4">
         <Link
-          href="/"
+          href="/map"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-muted"
         >
           ‹ Back to the map
