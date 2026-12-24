@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "seed:osm": "tsx supabase/seed-osm.ts",
-    "build:ios": "NEXT_PUBLIC_APP_TARGET=ios next build && cap sync ios"
+    "build:ios": "node scripts/build-ios.mjs && cap sync ios"
   },
   "dependencies": {
     "@capacitor/core": "^8.7.2",

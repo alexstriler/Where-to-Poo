@@ -18,8 +18,9 @@ account deletion (5.1.1(v)) and user-posted content (1.2) only apply once those
 features exist, so they'll be added together in a later version.
 
 The switch is the `NEXT_PUBLIC_APP_TARGET=ios` build flag, read in
-`src/lib/platform.ts`. Files named `*.web.ts(x)` are website-only and are left
-out of the app (see `next.config.ts`).
+`src/lib/platform.ts`. `scripts/build-ios.mjs` sets the website-only files
+aside while the app builds, then puts them back; the app's single page is
+`src/native/page.tsx`.
 
 ## Build it on a Mac
 

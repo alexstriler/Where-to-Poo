@@ -26,3 +26,4 @@ yarn-error.log*
 
 # iPhone app: static export that Capacitor bundles
 out/
+.ios-build-stash/
