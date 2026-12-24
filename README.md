@@ -105,11 +105,18 @@ No environment variables are required — see step 4. Two things to do afterward
 
 ---
 
+## iPhone app
+
+The same code also builds a browse-only iPhone app, packaged with Capacitor.
+The Xcode project lives in `ios/`. See [docs/IPHONE.md](docs/IPHONE.md).
+
+---
+
 ## How it works
 
 ```
 src/
-  app/            routes: / (homepage), /map, /add, /login, /me, /auth/callback
+  app/            routes: / (homepage), /map, /add, /login, /me, /privacy, /support
   components/     the screens; restroom-map.tsx is the only Leaflet code
   lib/            queries.ts is the entire data layer (5 functions)
 supabase/

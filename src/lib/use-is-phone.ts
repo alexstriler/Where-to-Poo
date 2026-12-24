@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { IS_NATIVE_APP } from "./platform";
 
 /** Matches the `md` breakpoint Tailwind uses for the desktop notice. */
 const PHONE_QUERY = "(max-width: 767px)";
@@ -21,6 +22,13 @@ export function useIsPhone(): boolean | null {
   const [isPhone, setIsPhone] = useState<boolean | null>(null);
 
   useEffect(() => {
+    // The iPhone app is a phone by definition, even on a large one held
+    // sideways; it must never show the "open this on your phone" notice.
+    if (IS_NATIVE_APP) {
+      setIsPhone(true);
+      return;
+    }
+
     const query = window.matchMedia(PHONE_QUERY);
     const update = () => setIsPhone(query.matches);
 

@@ -14,6 +14,8 @@ import { castVote, fetchNearby } from "@/lib/queries";
 import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { useIsPhone } from "@/lib/use-is-phone";
+import { useOnline } from "@/lib/use-online";
+import { BROWSE_ONLY } from "@/lib/platform";
 import type { Coords, Restroom, VoteValue } from "@/lib/types";
 
 /**
@@ -31,6 +33,7 @@ type View = "map" | "list";
 export function MapScreen() {
   const isPhone = useIsPhone();
   const geo = useGeolocation();
+  const online = useOnline();
 
   const [restrooms, setRestrooms] = useState<Restroom[]>([]);
   const [loading, setLoading] = useState(true);
@@ -67,7 +70,11 @@ export function MapScreen() {
     return () => observer.disconnect();
   }, []);
 
+  /** The most recent search, so it can be retried when the phone reconnects. */
+  const lastQuery = useRef<{ origin: Coords; radiusM: number } | null>(null);
+
   const load = useCallback(async (origin: Coords, radiusM: number) => {
+    lastQuery.current = { origin, radiusM };
     const seq = ++requestSeq.current;
     setLoading(true);
     try {
@@ -95,6 +102,17 @@ export function MapScreen() {
     // Runs once, when we learn we're on a phone.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPhone]);
+
+  // Back online: retry whatever failed to load while disconnected.
+  const wasOffline = useRef(false);
+  useEffect(() => {
+    if (!online) {
+      wasOffline.current = true;
+    } else if (wasOffline.current && lastQuery.current) {
+      wasOffline.current = false;
+      void load(lastQuery.current.origin, lastQuery.current.radiusM);
+    }
+  }, [online, load]);
 
   // Fly to the user once we get a fix.
   useEffect(() => {
@@ -247,10 +265,17 @@ export function MapScreen() {
               {geo.message}
             </p>
           )}
-          {error && (
-            <p className="pointer-events-auto mt-2 rounded-xl bg-paper px-4 py-2.5 text-xs text-danger shadow-md">
-              {error}
+          {!online ? (
+            <p className="pointer-events-auto mt-2 rounded-xl bg-paper px-4 py-2.5 text-xs text-muted shadow-md">
+              You&apos;re offline. Restrooms will load when you&apos;re back
+              online.
             </p>
+          ) : (
+            error && (
+              <p className="pointer-events-auto mt-2 rounded-xl bg-paper px-4 py-2.5 text-xs text-danger shadow-md">
+                {error}
+              </p>
+            )
           )}
           {!isSupabaseConfigured && (
             <p className="pointer-events-auto mt-2 rounded-xl bg-paper px-4 py-2.5 text-xs text-muted shadow-md">
@@ -290,6 +315,7 @@ export function MapScreen() {
               </svg>
             </button>
 
+            {!BROWSE_ONLY && (
             <Link
               href={signedIn || !isSupabaseConfigured ? "/add" : "/login?next=/add"}
               className="flex items-center gap-2 rounded-full bg-brand px-5 py-3.5 text-base font-semibold text-white shadow-lg transition active:bg-brand-dark"
@@ -304,6 +330,7 @@ export function MapScreen() {
               </svg>
               Add a restroom
             </Link>
+            )}
           </div>
         )}
 
@@ -311,7 +338,7 @@ export function MapScreen() {
           <RestroomSheet
             restroom={selected}
             onClose={() => setSelected(null)}
-            onVote={handleVote}
+            onVote={BROWSE_ONLY ? undefined : handleVote}
           />
         )}
       </main>

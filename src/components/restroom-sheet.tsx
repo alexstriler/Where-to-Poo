@@ -8,7 +8,8 @@ import { KIND_LABELS, type Restroom, type VoteValue } from "@/lib/types";
 interface RestroomSheetProps {
   restroom: Restroom;
   onClose: () => void;
-  onVote: (restroom: Restroom, vote: VoteValue) => Promise<void>;
+  /** Omitted in the browse-only iPhone app, which hides voting. */
+  onVote?: (restroom: Restroom, vote: VoteValue) => Promise<void>;
 }
 
 /**
@@ -21,6 +22,7 @@ export function RestroomSheet({ restroom, onClose, onVote }: RestroomSheetProps)
   const [error, setError] = useState<string | null>(null);
 
   async function handleVote(vote: VoteValue) {
+    if (!onVote) return;
     setPending(vote);
     setError(null);
     try {
@@ -116,6 +118,7 @@ export function RestroomSheet({ restroom, onClose, onVote }: RestroomSheetProps)
         </a>
 
         {/* Community verification — the thing that keeps the data honest. */}
+        {onVote && (
         <div className="border-t border-line pt-4">
           <p className="mb-2 text-sm font-medium">Is this still here?</p>
           <div className="flex gap-2">
@@ -156,6 +159,7 @@ export function RestroomSheet({ restroom, onClose, onVote }: RestroomSheetProps)
             {restroom.up} confirmed · {restroom.down} reported gone
           </p>
         </div>
+        )}
       </div>
     </div>
   );

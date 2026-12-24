@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IS_NATIVE_APP } from "./platform";
 import type { Coords } from "./types";
 
 export type GeoStatus =
@@ -17,6 +18,56 @@ export interface GeoState {
   /** Reported accuracy radius in metres, drawn as a circle on the map. */
   accuracyM: number | null;
   message: string | null;
+}
+
+/**
+ * In the iPhone app, ask iOS directly through Capacitor's Geolocation plugin
+ * rather than the web view. The system permission prompt then shows the app's
+ * own name and the reason given in Info.plist, and it is asked only once.
+ */
+async function locateNative(setState: (state: GeoState) => void) {
+  const fail = (status: GeoStatus, message: string) =>
+    setState({ status, coords: null, accuracyM: null, message });
+
+  try {
+    const { Geolocation } = await import("@capacitor/geolocation");
+
+    let permission = await Geolocation.checkPermissions();
+    if (permission.location !== "granted" && permission.location !== "denied") {
+      permission = await Geolocation.requestPermissions({
+        permissions: ["location"],
+      });
+    }
+    if (permission.location !== "granted") {
+      fail(
+        "denied",
+        "Location is off for Where To Poo. Turn it on in Settings, or search for a place instead.",
+      );
+      return;
+    }
+
+    const position = await Geolocation.getCurrentPosition({
+      enableHighAccuracy: true,
+      timeout: 10_000,
+      maximumAge: 30_000,
+    });
+    setState({
+      status: "ready",
+      coords: {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      },
+      accuracyM: position.coords.accuracy,
+      message: null,
+    });
+  } catch {
+    // Thrown when Location Services are off for the whole phone, or no fix
+    // arrives in time.
+    fail(
+      "unavailable",
+      "Couldn't get your location. Check Location Services in Settings, or search for a place instead.",
+    );
+  }
 }
 
 /**
@@ -39,6 +90,12 @@ export function useGeolocation() {
 
   const locate = useCallback(() => {
     if (typeof window === "undefined") return;
+
+    if (IS_NATIVE_APP) {
+      setState((prev) => ({ ...prev, status: "locating", message: null }));
+      void locateNative(setState);
+      return;
+    }
 
     if (!window.isSecureContext) {
       setState({
